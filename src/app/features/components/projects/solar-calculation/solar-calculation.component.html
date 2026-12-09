@@ -1,498 +1,231 @@
+<div class="solar-page">
+  <header class="topbar">
+    <a class="brand" href="https://www.anikandco.com" target="_blank" rel="noopener">
+      <span class="brand-mark">A</span>
+      <span class="brand-copy"><strong>A-NIK &amp; CO.</strong><small>Solar &amp; Electrical Solutions</small></span>
+    </a>
+    <div class="top-contact">
+      <span class="top-label">WEST BENGAL ROOFTOP SOLAR CALCULATOR</span>
+      <a href="tel:9830316065"> <span class="phone-dot">●</span> 9830316065</a>
+    </div>
+  </header>
 
-<div class="solar-calculator">
-
-  <!-- HERO -->
-  <section class="calculator-hero">
-    <span class="hero-tag">SOLAR ENERGY SOLUTIONS</span>
-    <h1>Calculate Your Solar Savings</h1>
-    <p>
-      Discover your solar capacity, generation, roof requirements
-      and estimated electricity savings.
-    </p>
-  </section>
-
-  <main class="calculator-content">
-
-    <!-- STEP 01 -->
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <span class="step-label">STEP 01</span>
-          <h2>Customer Information</h2>
-        </div>
-      </div>
-
-      <div class="customer-options">
-        <button
-          type="button"
-          [class.active]="customerType === 'home'"
-          (click)="setCustomerType('home')">
-          Residential
-        </button>
-
-        <button
-          type="button"
-          [class.active]="customerType === 'business'"
-          (click)="setCustomerType('business')">
-          Commercial
-        </button>
-      </div>
+  <main class="page-container">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> SMART SOLAR PLANNING</div>
+      <h1>Estimate your rooftop solar savings</h1>
+      <p>Explore system size, generation, estimated savings and eligible subsidy with an editable West Bengal solar calculator.</p>
     </section>
 
-    <!-- STEP 02 -->
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <span class="step-label">STEP 02</span>
-          <h2>Electricity Details</h2>
-          <p>Change your electricity details to update the calculator.</p>
-        </div>
+    <section class="calculator-card">
+      <div class="section-head">
+        <div class="step-chip">01</div>
+        <div><span class="step-label">ENERGY INPUT</span><h2>How would you like to calculate?</h2></div>
       </div>
 
-      <div class="input-grid">
-
-        <div class="field">
-          <label for="monthlyBill">Monthly Electricity Bill (₹)</label>
-          <input
-            id="monthlyBill"
-            type="number"
-            min="0"
-            [ngModel]="monthlyBill"
-            (ngModelChange)="onMonthlyBillChange($event)">
-        </div>
-
-        <div class="field">
-          <label for="electricityRate">Electricity Rate (₹ / Unit)</label>
-          <input
-            id="electricityRate"
-            type="number"
-            min="0.01"
-            step="0.01"
-            [ngModel]="electricityRate"
-            (ngModelChange)="onElectricityRateChange($event)">
-        </div>
-
-        <div class="field">
-          <label for="fixedCharges">Fixed Monthly Charges (₹)</label>
-          <input
-            id="fixedCharges"
-            type="number"
-            min="0"
-            [ngModel]="fixedMonthlyCharges"
-            (ngModelChange)="onFixedChargesChange($event)">
-        </div>
-
-        <div class="field">
-          <label for="dailyYield">Daily Solar Generation per kW</label>
-          <input
-            id="dailyYield"
-            type="number"
-            min="0.1"
-            max="10"
-            step="0.1"
-            [ngModel]="dailyYield"
-            (ngModelChange)="onDailyYieldChange($event)">
-        </div>
-
-      </div>
-
-      <div class="result-grid compact-results">
-
-        <div class="result-card">
-          <span>Monthly Consumption</span>
-          <strong>{{ monthlyUnits | number:'1.0-0' }}</strong>
-          <small>Units</small>
-        </div>
-
-        <div class="result-card">
-          <span>Daily Consumption</span>
-          <strong>{{ dailyConsumption | number:'1.0-0' }}</strong>
-          <small>Units</small>
-        </div>
-
-        <div class="result-card">
-          <span>Yearly Consumption</span>
-          <strong>{{ yearlyUnits | number:'1.0-0' }}</strong>
-          <small>Units</small>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- STEP 03: SOLAR SIZE -->
-    <section class="panel solar-size-panel">
-      <div class="section-heading">
-        <div>
-          <span class="step-label">STEP 03</span>
-          <h2>Solar System Size</h2>
-          <p>Select your recommended or custom solar system size.</p>
-        </div>
-      </div>
-
-      <div class="size-mode">
-
-        <button
-          type="button"
-          [class.active]="solarSizeMode === 'auto'"
-          (click)="setSolarSizeMode('auto')">
-          Auto Recommended
+      <div class="mode-cards">
+        <button type="button" class="mode-card" [class.selected]="calculationMode === 'bill'" (click)="setMode('bill')">
+          <span class="mode-icon">₹</span><strong>Monthly bill</strong><small>Start with your electricity bill</small>
         </button>
-
-        <button
-          type="button"
-          [class.active]="solarSizeMode === 'custom'"
-          (click)="setSolarSizeMode('custom')">
-          Custom Solar Size
+        <button type="button" class="mode-card" [class.selected]="calculationMode === 'units'" (click)="setMode('units')">
+          <span class="mode-icon">ϟ</span><strong>Monthly units</strong><small>Enter monthly consumption in kWh</small>
         </button>
-
+        <button type="button" class="mode-card" [class.selected]="calculationMode === 'roof'" (click)="setMode('roof')">
+          <span class="mode-icon">⌂</span><strong>Roof area</strong><small>Estimate from available roof space</small>
+        </button>
       </div>
 
-      <div class="solar-size-summary">
-
-        <div>
-          <span>Recommended Capacity</span>
-          <strong>
-            {{ recommendedCapacity | number:'1.2-2' }} kW
-          </strong>
+      <div class="input-grid primary-inputs">
+        <div class="field" *ngIf="calculationMode === 'bill'">
+          <label for="monthlyBill">Monthly electricity bill</label>
+          <div class="input-wrap"><span class="prefix">₹</span><input id="monthlyBill" type="number" min="0" [ngModel]="monthlyBill" (ngModelChange)="onBillChange($event)"><span class="suffix">per month</span></div>
         </div>
-
-        <div>
-          <span>Selected Capacity</span>
-          <strong>
-            {{ selectedSolarCapacity | number:'1.2-2' }} kW
-          </strong>
+        <div class="field" *ngIf="calculationMode === 'units'">
+          <label for="monthlyUnits">Monthly electricity consumption</label>
+          <div class="input-wrap"><span class="prefix">kWh</span><input id="monthlyUnits" type="number" min="0" [ngModel]="monthlyUnitsInput" (ngModelChange)="onUnitsChange($event)"><span class="suffix">per month</span></div>
         </div>
-
+        <div class="field" *ngIf="calculationMode === 'roof'">
+          <label for="roofArea">Available rooftop area</label>
+          <div class="input-wrap"><span class="prefix">sq ft</span><input id="roofArea" type="number" min="0" [ngModel]="roofAreaInput" (ngModelChange)="onRoofChange($event)"><span class="suffix">available area</span></div>
+        </div>
+        <div class="field">
+          <label for="fixedCharges">Monthly fixed charges <span class="optional">optional</span></label>
+          <div class="input-wrap"><span class="prefix">₹</span><input id="fixedCharges" type="number" min="0" [ngModel]="fixedMonthlyCharges" (ngModelChange)="onFixedChargesChange($event)"><span class="suffix">per month</span></div>
+        </div>
       </div>
 
-      <div
-        class="field custom-size-field"
-        *ngIf="solarSizeMode === 'custom'">
+      <div class="section-divider"></div>
+      <div class="section-head compact">
+        <div class="step-chip">02</div>
+        <div><span class="step-label">PROJECT PROFILE</span><h2>Location and customer category</h2></div>
+      </div>
+      <div class="input-grid two-col">
+        <div class="field"><label for="state">State / Union Territory</label><select id="state" [(ngModel)]="state"><option>West Bengal</option></select></div>
+        <div class="field"><label for="tariffArea">WBSEDCL area</label><select id="tariffArea" [(ngModel)]="tariffArea"><option value="Urban">Urban</option><option value="Rural">Rural</option></select></div>
+        <div class="field"><label for="customerCategory">Customer category</label><select id="customerCategory" [(ngModel)]="customerCategory"><option value="Residential">Residential</option><option value="Commercial">Commercial</option></select></div>
+        <div class="field"><label for="subsidyType">Subsidy selection</label><select id="subsidyType" [(ngModel)]="subsidyType"><option value="dcr">DCR – check scheme eligibility</option><option value="non-dcr">Non-DCR / no subsidy</option></select></div>
+      </div>
+      <p class="info-note"><span>ⓘ</span> PM Surya Ghar central financial assistance is intended for eligible residential consumers with compliant DCR installations. Commercial consumers are not eligible for this residential CFA. Final approval is determined by the scheme and DISCOM.</p>
 
-        <label for="customSolarCapacity">
-          Enter Custom Solar Capacity (kW)
-        </label>
-
-        <input
-          id="customSolarCapacity"
-          type="number"
-          min="0"
-          max="500"
-          step="0.5"
-          [ngModel]="customSolarCapacity"
-          (ngModelChange)="onCustomSolarCapacityChange($event)">
-
-        <small>
-          Example: 1, 2, 3, 5, 10, 20, 25, 50 or 100 kW.
-        </small>
-
+      <div class="section-divider"></div>
+      <div class="section-head compact">
+        <div class="step-chip">03</div>
+        <div><span class="step-label">ENERGY ASSUMPTIONS</span><h2>Your electricity rate and solar yield</h2></div>
+      </div>
+      <div class="rate-panel">
+        <div class="rate-top">
+          <div><span class="rate-value">₹{{ electricityRate | number:'1.2-2' }}</span><span class="rate-unit">per kWh (unit)</span></div>
+          <div class="rate-input"><span>₹</span><input aria-label="Electricity rate" type="number" min="0.01" max="30" step="0.01" [ngModel]="electricityRate" (ngModelChange)="onRateChange($event)"></div>
+        </div>
+        <input class="rate-slider" aria-label="Electricity rate slider" type="range" min="1" max="30" step="0.05" [ngModel]="electricityRate" (ngModelChange)="onRateChange($event)">
+        <div class="slider-labels"><span>₹1</span><span>₹8</span><span>₹15</span><span>₹22</span><span>₹30</span></div>
+        <p class="rate-note">West Bengal electricity tariffs vary by DISCOM, consumer category, consumption slab and fixed charges. Enter the effective energy rate from the latest bill. This is an editable estimate, not a live tariff lookup.</p>
+      </div>
+      <div class="input-grid two-col assumption-grid">
+        <div class="field"><label for="dailyYield">Peak sun hours / daily yield</label><div class="input-wrap"><input id="dailyYield" type="number" min="0.1" max="10" step="0.1" [ngModel]="dailyYield" (ngModelChange)="onYieldChange($event)"><span class="suffix">kWh/kW/day</span></div></div>
+        <div class="field"><label>Performance ratio</label><div class="static-value">80% <small>system-loss assumption</small></div></div>
       </div>
 
-      <div class="selected-size-info">
-        <span>Final Selected Solar Capacity</span>
-        <strong>{{ selectedSolarCapacity | number:'1.2-2' }} kW</strong>
+      <div class="section-divider"></div>
+      <div class="section-head compact">
+        <div class="step-chip">04</div>
+        <div><span class="step-label">SYSTEM CONFIGURATION</span><h2>Choose your solar plant size</h2></div>
       </div>
+      <div class="size-toggle">
+        <button type="button" [class.active]="solarSizeMode === 'recommended'" (click)="setSolarSizeMode('recommended')"><span>✦</span> Recommended size</button>
+        <button type="button" [class.active]="solarSizeMode === 'custom'" (click)="setSolarSizeMode('custom')"><span>⚙</span> Custom size</button>
+      </div>
+      <div class="input-grid two-col system-inputs">
+        <div class="field" *ngIf="solarSizeMode === 'custom'">
+          <label for="customCapacity">Enter custom solar capacity</label>
+          <div class="input-wrap"><input id="customCapacity" type="number" min="0" max="500" step="0.1" [ngModel]="customSolarCapacity" (ngModelChange)="onCustomSolarCapacityChange($event)"><span class="suffix">kWp</span></div>
+        </div>
+        <div class="field">
+          <label for="systemCost">Estimated system cost per kW</label>
+          <div class="input-wrap"><span class="prefix">₹</span><input id="systemCost" type="number" min="0" [ngModel]="systemCostPerKw" (ngModelChange)="onSystemCostChange($event)"><span class="suffix">per kW</span></div>
+        </div>
+        <div class="field"><label>Calculated plant size</label><div class="static-value">{{ number(selectedSolarCapacity, 2) }} <small>kWp</small></div></div>
+        <div class="field"><label>Estimated roof requirement</label><div class="static-value">{{ number(selectedRoofArea) }} <small>sq ft (60 sq ft/kW)</small></div></div>
+      </div>
+
+      <div class="section-divider"></div>
+      <div class="section-head compact">
+        <div class="step-chip">05</div>
+        <div><span class="step-label">LONG-TERM PROJECTION</span><h2>Financial assumptions</h2></div>
+      </div>
+      <div class="input-grid three-col">
+        <div class="field"><label for="projectionYears">Projection period</label><div class="input-wrap"><input id="projectionYears" type="number" min="1" max="40" [ngModel]="projectionYears" (ngModelChange)="onProjectionYearsChange($event)"><span class="suffix">years</span></div></div>
+        <div class="field"><label for="escalation">Annual tariff escalation</label><div class="input-wrap"><input id="escalation" type="number" min="0" max="20" step="0.1" [ngModel]="annualTariffEscalation" (ngModelChange)="onEscalationChange($event)"><span class="suffix">% / year</span></div></div>
+        <div class="field"><label for="degradation">Annual panel degradation</label><div class="input-wrap"><input id="degradation" type="number" min="0" max="9.9" step="0.1" [ngModel]="annualDegradation" (ngModelChange)="onDegradationChange($event)"><span class="suffix">% / year</span></div></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="reset-btn" (click)="resetCalculator()">↺ Reset</button>
+        <button type="button" class="calculate-btn" [disabled]="!validInput || isCalculating" (click)="calculate()">
+          <span *ngIf="!isCalculating">Calculate my solar savings <b>→</b></span>
+          <span *ngIf="isCalculating"><span class="spinner"></span> Calculating your report…</span>
+        </button>
+      </div>
+      <p class="form-footnote">Estimates are indicative. Final design, generation, subsidy and project cost require site assessment and verification.</p>
     </section>
 
-    <!-- STEP 04: GENERATION -->
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <span class="step-label">STEP 04</span>
-          <h2>Solar Generation & Roof Area</h2>
-          <p>All figures use the currently selected solar capacity.</p>
+    <section class="report" *ngIf="showReport" id="solar-report">
+      <div class="report-heading">
+        <div class="location-tag">⌖ {{ state | uppercase }} · {{ tariffArea | uppercase }}</div>
+        <h2>Your solar savings report</h2>
+        <p>Calculated from the information and assumptions entered above.</p>
+      </div>
+
+      <div class="report-toolbar no-print">
+        <div><strong>Report ready</strong><small>Share or save your estimate</small></div>
+        <div class="toolbar-actions">
+          <a class="action-btn whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener">◉ WhatsApp</a>
+          <button class="action-btn email" type="button" (click)="emailReport()">✉ Email</button>
+          <button class="action-btn pdf" type="button" (click)="downloadPdf()">↓ Download PDF</button>
         </div>
       </div>
 
-      <div class="result-grid">
-
-        <div class="result-card">
-          <span>Solar Capacity</span>
-          <strong>{{ selectedSolarCapacity | number:'1.2-2' }}</strong>
-          <small>kW</small>
-        </div>
-
-        <div class="result-card highlight">
-          <span>Required Roof Area</span>
-          <strong>{{ selectedRoofArea | number:'1.0-0' }}</strong>
-          <small>Square Feet</small>
-        </div>
-
-        <div class="result-card">
-          <span>Daily Generation</span>
-          <strong>{{ dailyGeneration | number:'1.0-0' }}</strong>
-          <small>Units / Day</small>
-        </div>
-
-        <div class="result-card">
-          <span>Monthly Generation</span>
-          <strong>{{ monthlyGeneration | number:'1.0-0' }}</strong>
-          <small>Units / Month</small>
-        </div>
-
-        <div class="result-card">
-          <span>Yearly Generation</span>
-          <strong>{{ yearlyGeneration | number:'1.0-0' }}</strong>
-          <small>Units / Year</small>
-        </div>
-
+      <div class="hero-result">
+        <div class="hero-main"><span>SELECTED SOLAR PLANT SIZE</span><strong>{{ count('capacity') | number:'1.2-2' }} <small>kWp</small></strong><p>{{ solarSizeMode === 'custom' ? 'Custom capacity selected' : 'Recommended from your consumption / roof inputs' }}</p></div>
+        <div class="hero-side"><div><small>DAILY GENERATION</small><b>{{ count('daily') | number:'1.1-1' }} kWh</b></div><div><small>ROOF AREA</small><b>{{ number(selectedRoofArea) }} sq ft</b></div></div>
       </div>
 
-      <div class="calculation-note">
-        <strong>Calculation Basis</strong>
-        <p>
-          Daily Generation = Selected Capacity × Daily Yield
-        </p>
-        <p>
-          Monthly Generation = Daily Generation × 30
-        </p>
-        <p>
-          Roof Area = Selected Capacity × 60 sq ft
-        </p>
-      </div>
-    </section>
-
-    <!-- STEP 05: ELECTRICITY SAVINGS -->
-    <section class="panel savings-panel">
-
-      <div class="section-heading">
-        <div>
-          <span class="step-label">STEP 05</span>
-          <h2>Electricity Savings Analysis</h2>
-          <p>
-            All savings automatically change according to your selected solar size.
-          </p>
-        </div>
-      </div>
-
-      <div class="selected-size-info">
-        <span>Currently Selected Solar Capacity</span>
-        <strong>{{ selectedSolarCapacity | number:'1.2-2' }} kW</strong>
-      </div>
-
-      <!-- ENERGY ANALYSIS -->
-      <div class="result-grid">
-
-        <div class="result-card">
-          <span>Monthly Consumption</span>
-          <strong>{{ monthlyUnits | number:'1.0-0' }}</strong>
-          <small>Units</small>
-        </div>
-
-        <div class="result-card">
-          <span>Solar Generation</span>
-          <strong>{{ monthlyGeneration | number:'1.0-0' }}</strong>
-          <small>Units / Month</small>
-        </div>
-
-        <div class="result-card highlight">
-          <span>Solar Units Used</span>
-          <strong>{{ solarUnitsUsed | number:'1.0-0' }}</strong>
-          <small>Units / Month</small>
-        </div>
-
-        <div class="result-card">
-          <span>Remaining Grid Units</span>
-          <strong>{{ remainingGridUnits | number:'1.0-0' }}</strong>
-          <small>Units / Month</small>
-        </div>
-
-        <div class="result-card">
-          <span>Surplus Solar Units</span>
-          <strong>{{ surplusSolarUnits | number:'1.0-0' }}</strong>
-          <small>Units / Month</small>
-        </div>
-
-        <div class="result-card">
-          <span>Solar Coverage</span>
-          <strong>{{ solarCoveragePercentage | number:'1.0-1' }}%</strong>
-          <small>Consumption Offset</small>
-        </div>
-
-      </div>
-
-      <!-- BILL ANALYSIS -->
-      <div class="savings-result">
-
-        <div>
-          <span>Current Monthly Bill</span>
-          <strong>{{ formatCurrency(monthlyBill) }}</strong>
-        </div>
-
-        <div>
-          <span>Fixed Monthly Charges</span>
-          <strong>{{ formatCurrency(effectiveFixedCharges) }}</strong>
-        </div>
-
-        <div>
-          <span>Remaining Energy Charges</span>
-          <strong>{{ formatCurrency(remainingEnergyCharges) }}</strong>
-        </div>
-
-        <div>
-          <span>Estimated Remaining Bill</span>
-          <strong>{{ formatCurrency(estimatedRemainingBill) }}</strong>
-        </div>
-
-        <div>
-          <span>Monthly Savings</span>
-          <strong>{{ formatCurrency(monthlySavings) }}</strong>
-        </div>
-
-        <div>
-          <span>Yearly Savings</span>
-          <strong>{{ formatCurrency(yearlySavings) }}</strong>
-        </div>
-
-        <div>
-          <span>Bill Reduction</span>
-          <strong>{{ savingsPercentage | number:'1.0-1' }}%</strong>
-        </div>
-
-      </div>
-
-      <!-- BILL COMPARISON -->
-      <div class="bill-comparison">
-
-        <div class="comparison-heading">
-          <span>Before Solar</span>
-          <strong>{{ formatCurrency(monthlyBill) }}</strong>
-        </div>
-
-        <div class="progress-track">
-          <div
-            class="progress-fill current-fill"
-            style="width: 100%">
+      <div class="report-section">
+        <div class="report-section-title"><span>01</span><h3>Electricity generation</h3><i></i></div>
+        <div class="metric-card">
+          <div class="metric-heading"><span class="metric-icon">ϟ</span><h4>Total energy generated by your solar plant</h4></div>
+          <div class="metric-grid">
+            <div><small>MONTHLY</small><strong>{{ number(count('monthly')) }} <em>kWh</em></strong><span>per month</span></div>
+            <div><small>ANNUAL</small><strong>{{ number(count('annual')) }} <em>kWh</em></strong><span>per year</span></div>
+            <div><small>{{ projectionYears }}-YEAR TOTAL</small><strong>{{ number(count('lifetimeGeneration')) }} <em>kWh</em></strong><span>estimated lifetime generation</span></div>
           </div>
         </div>
+      </div>
 
-        <div class="comparison-heading">
-          <span>After Solar (Estimated)</span>
-          <strong>{{ formatCurrency(estimatedRemainingBill) }}</strong>
+      <div class="report-section">
+        <div class="report-section-title"><span>02</span><h3>Electricity bill savings</h3><i></i></div>
+        <div class="metric-card">
+          <div class="metric-heading"><span class="metric-icon rupee">₹</span><h4>Estimated savings at ₹{{ number(electricityRate, 2) }} per kWh</h4></div>
+          <div class="metric-grid">
+            <div><small>MONTHLY SAVINGS</small><strong>{{ money(count('monthlySavings')) }}</strong><span>per month</span></div>
+            <div><small>ANNUAL SAVINGS</small><strong>{{ money(count('annualSavings')) }}</strong><span>per year</span></div>
+            <div><small>{{ projectionYears }}-YEAR TOTAL</small><strong>{{ money(count('lifetimeSavings')) }}</strong><span>estimated lifetime savings</span></div>
+          </div>
+          <div class="coverage-wrap"><div class="coverage-label"><span>Estimated energy bill reduction</span><b>{{ number(savingsPercentage, 1) }}%</b></div><div class="coverage-track"><span [style.width.%]="savingsPercentage"></span></div></div>
         </div>
+      </div>
 
-        <div class="progress-track">
-          <div
-            class="progress-fill remaining-fill"
-            [style.width.%]="remainingBillPercentage">
+      <div class="report-section">
+        <div class="report-section-title"><span>03</span><h3>System cost and subsidy</h3><i></i></div>
+        <div class="metric-card cost-breakdown">
+          <div class="metric-heading"><span class="metric-icon">▦</span><h4>Estimated project cost breakdown</h4></div>
+          <div class="cost-row"><span>Solar system cost</span><b>{{ money(count('systemCost')) }}</b></div>
+          <div class="cost-row"><span>Indicative PM Surya Ghar subsidy</span><b class="subsidy-value">− {{ money(count('subsidy')) }}</b></div>
+          <div class="investment-total"><span>Estimated net investment</span><strong>{{ money(count('netInvestment')) }}</strong></div>
+          <p class="subsidy-note">{{ subsidyMessage }}</p>
+        </div>
+        <div class="finance-cards">
+          <div class="finance-card"><span class="finance-icon">◷</span><strong>{{ count('payback') | number:'1.1-1' }} <small>years</small></strong><b>Simple payback period</b></div>
+          <div class="finance-card"><span class="finance-icon">↗</span><strong>{{ count('roi') | number:'1.1-1' }}<small>%</small></strong><b>Annual savings / net investment</b></div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-title"><span>04</span><h3>Energy use and system details</h3><i></i></div>
+        <div class="detail-grid">
+          <div class="detail-card"><small>Monthly consumption</small><strong>{{ number(monthlyUnits) }} units</strong></div>
+          <div class="detail-card"><small>Solar energy generated</small><strong>{{ number(monthlyGeneration) }} units/month</strong></div>
+          <div class="detail-card"><small>Solar energy used against consumption</small><strong>{{ number(solarUnitsUsed) }} units</strong></div>
+          <div class="detail-card"><small>Estimated remaining grid units</small><strong>{{ number(remainingGridUnits) }} units</strong></div>
+          <div class="detail-card"><small>Estimated surplus generation</small><strong>{{ number(surplusSolarUnits) }} units</strong></div>
+          <div class="detail-card"><small>Estimated remaining bill</small><strong>{{ money(estimatedRemainingBill) }}</strong></div>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <div class="report-section-title"><span>05</span><h3>Environmental contribution</h3><i></i></div>
+        <div class="environment-strip">
+          <div><span>🌱</span><div><strong>{{ number(count('co2'), 1) }} t</strong><small>Estimated CO₂ avoided over {{ projectionYears }} years</small></div></div>
+          <div><span>🌳</span><div><strong>{{ number(count('trees'), 0) }}</strong><small>Tree-equivalent estimate</small></div></div>
+        </div>
+      </div>
+
+      <div class="report-section projection-section">
+        <div class="report-section-title"><span>06</span><h3>Year-wise savings projection</h3><i></i></div>
+        <div class="metric-card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Year</th><th>Generation (kWh)</th><th>Estimated savings</th><th>Cumulative savings</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let row of projections"><td>{{ row.year }}</td><td>{{ number(row.generation) }}</td><td>{{ money(row.savings) }}</td><td>{{ money(row.cumulativeSavings) }}</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
-
       </div>
 
+      <div class="disclaimer"><strong>Important calculation notes</strong><p>Generation is estimated using the selected capacity, daily yield and an 80% performance ratio. Bill savings are estimated by offsetting monthly consumption at the entered unit rate. Surplus exports, time-of-day usage, net-metering settlement, taxes, demand charges, maintenance, financing and equipment replacement are not included. The calculator does not guarantee a zero bill. Subsidy is indicative and subject to current scheme rules and approval. Please confirm all assumptions with the latest electricity bill and site survey.</p></div>
+      <footer class="report-footer"><strong>A-NIK &amp; CO.</strong><span>Powering Solutions • Building Trust</span><span>9830316065 · info@anikandco.com · www.anikandco.com</span></footer>
     </section>
-
-    <!-- STEP 06: LIFETIME SAVINGS -->
-    <section class="panel">
-
-      <div class="section-heading">
-        <div>
-          <span class="step-label">STEP 06</span>
-          <h2>Long-Term Savings Projection</h2>
-          <p>Projection changes automatically with monthly savings.</p>
-        </div>
-      </div>
-
-      <div class="input-grid">
-
-        <div class="field">
-          <label for="annualEscalation">
-            Annual Electricity Tariff Increase (%)
-          </label>
-
-          <input
-            id="annualEscalation"
-            type="number"
-            min="0"
-            max="20"
-            step="0.01"
-            [ngModel]="annualEscalation"
-            (ngModelChange)="onEscalationChange($event)">
-        </div>
-
-        <div class="field">
-          <label for="projectionYears">
-            Projection Period (Years)
-          </label>
-
-          <input
-            id="projectionYears"
-            type="number"
-            min="1"
-            max="40"
-            [ngModel]="projectionYears"
-            (ngModelChange)="onProjectionYearsChange($event)">
-        </div>
-
-      </div>
-
-      <div class="lifetime-result">
-        <span>Total Estimated Lifetime Savings</span>
-
-        <strong>
-          {{ formatCurrency(totalLifetimeSavings) }}
-        </strong>
-
-        <small>
-          Over {{ projectionYears }} years
-        </small>
-      </div>
-
-      <div class="projection-table-wrapper">
-
-        <table class="projection-table">
-
-          <thead>
-            <tr>
-              <th>Year</th>
-              <th>Annual Savings</th>
-              <th>Cumulative Savings</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr *ngFor="let row of yearlyProjection">
-              <td>Year {{ row.year }}</td>
-              <td>{{ formatCurrency(row.annual) }}</td>
-              <td>{{ formatCurrency(row.cumulative) }}</td>
-            </tr>
-          </tbody>
-
-        </table>
-
-      </div>
-    </section>
-
-    <!-- ACTIONS -->
-    <section class="calculator-actions">
-
-      <button
-        type="button"
-        class="reset-button"
-        (click)="resetCalculator()">
-        Reset Calculator
-      </button>
-
-      <a
-        class="whatsapp-button"
-        [href]="whatsappUrl"
-        target="_blank"
-        rel="noopener noreferrer">
-        Enquire on WhatsApp
-      </a>
-
-    </section>
-
-    <!-- DISCLAIMER -->
-    <p class="disclaimer">
-      Disclaimer: This calculator provides indicative estimates.
-      It assumes monthly solar generation offsets electricity consumption
-      unit for unit, with no export credit for surplus generation.
-      Actual electricity bills depend on DISCOM tariff rules, fixed charges,
-      net-metering, grid settlement, weather and installation conditions.
-      System cost, maintenance, module degradation and financing costs
-      are excluded from the savings projection.
-    </p>
-
   </main>
 </div>
