@@ -4,6 +4,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 type CustomerType = 'home' | 'business';
+type SolarSizeMode = 'auto' | 'custom';
 
 interface ProjectionRow {
   year: number;
@@ -20,26 +21,23 @@ interface ProjectionRow {
 })
 export class SolarCalculationComponent {
 
-  // Customer details
   customerType: CustomerType = 'home';
 
   // Electricity inputs
   monthlyBill = 10000;
   electricityRate = 8.5;
+  fixedMonthlyCharges = 770;
   dailyYield = 5;
 
-  // Solar system size
-  useCustomSolarSize = false;
+  // Solar capacity
+  solarSizeMode: SolarSizeMode = 'auto';
   customSolarCapacity = 5;
-
-  // Estimated remaining bill (manual estimate)
-  remainingBill = 770;
 
   // Financial projection
   annualEscalation = 2.77;
   projectionYears = 25;
 
-  // Constants
+  // Calculation constants
   readonly daysPerMonth = 30;
   readonly roofAreaPerKw = 60;
 
@@ -47,32 +45,42 @@ export class SolarCalculationComponent {
   // INPUT VALIDATION
   // -----------------------------
 
+  private numberValue(value: unknown, fallback = 0): number {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+
   get validInputs(): boolean {
-    return (
-      this.monthlyBill >= 0 &&
+    return this.monthlyBill >= 0 &&
       this.electricityRate > 0 &&
+      this.fixedMonthlyCharges >= 0 &&
       this.dailyYield >= 0.1 &&
       this.dailyYield <= 10 &&
-      this.remainingBill >= 0 &&
+      this.customSolarCapacity >= 0 &&
+      this.customSolarCapacity <= 500 &&
       this.annualEscalation >= 0 &&
       this.annualEscalation <= 20 &&
       this.projectionYears >= 1 &&
-      this.projectionYears <= 40 &&
-      (!this.useCustomSolarSize ||
-        (this.customSolarCapacity > 0 && this.customSolarCapacity <= 500))
+      this.projectionYears <= 40;
+  }
+
+  // -----------------------------
+  // BILL CALCULATIONS
+  // -----------------------------
+
+  get effectiveFixedCharges(): number {
+    return Math.min(
+      Math.max(this.fixedMonthlyCharges, 0),
+      Math.max(this.monthlyBill, 0)
     );
   }
 
-  private safeNumber(value: number | null | undefined, fallback = 0): number {
-    return Number.isFinite(Number(value)) ? Number(value) : fallback;
+  get monthlyEnergyCharges(): number {
+    return Math.max(0, this.monthlyBill - this.effectiveFixedCharges);
   }
 
-  // -----------------------------
-  // ELECTRICITY CALCULATIONS
-  // -----------------------------
-
   get monthlyUnits(): number {
-    return this.monthlyBill / Math.max(this.electricityRate, 0.01);
+    return this.monthlyEnergyCharges / Math.max(this.electricityRate, 0.01);
   }
 
   get dailyConsumption(): number {
@@ -93,12 +101,12 @@ export class SolarCalculationComponent {
   }
 
   // -----------------------------
-  // ACTUAL SOLAR CAPACITY
+  // SELECTED SOLAR CAPACITY
   // -----------------------------
 
-  get actualSolarCapacity(): number {
-    return this.useCustomSolarSize
-      ? this.safeNumber(this.customSolarCapacity)
+  get selectedSolarCapacity(): number {
+    return this.solarSizeMode === 'custom'
+      ? this.customSolarCapacity
       : this.recommendedCapacity;
   }
 
@@ -106,43 +114,69 @@ export class SolarCalculationComponent {
   // ROOF AREA
   // -----------------------------
 
-  get roofArea(): number {
-    return this.recommendedCapacity * this.roofAreaPerKw;
-  }
-
-  get actualRoofArea(): number {
-    return this.actualSolarCapacity * this.roofAreaPerKw;
+  get selectedRoofArea(): number {
+    return this.selectedSolarCapacity * this.roofAreaPerKw;
   }
 
   // -----------------------------
   // SOLAR GENERATION
   // -----------------------------
 
-  get actualDailyGeneration(): number {
-    return this.actualSolarCapacity * this.dailyYield;
+  get dailyGeneration(): number {
+    return this.selectedSolarCapacity * this.dailyYield;
   }
 
-  get actualMonthlyGeneration(): number {
-    return this.actualDailyGeneration * this.daysPerMonth;
+  get monthlyGeneration(): number {
+    return this.dailyGeneration * this.daysPerMonth;
   }
 
-  get actualYearlyGeneration(): number {
-    return this.actualMonthlyGeneration * 12;
+  get yearlyGeneration(): number {
+    return this.monthlyGeneration * 12;
   }
 
   // -----------------------------
-  // BILL AND SAVINGS
+  // UNIT OFFSET
   // -----------------------------
 
-  get effectiveRemainingBill(): number {
+  get solarUnitsUsed(): number {
+    return Math.min(this.monthlyUnits, this.monthlyGeneration);
+  }
+
+  get surplusSolarUnits(): number {
+    return Math.max(0, this.monthlyGeneration - this.monthlyUnits);
+  }
+
+  get remainingGridUnits(): number {
+    return Math.max(0, this.monthlyUnits - this.monthlyGeneration);
+  }
+
+  get solarCoveragePercentage(): number {
+    if (this.monthlyUnits <= 0) return 0;
+
     return Math.min(
-      Math.max(this.remainingBill, 0),
-      Math.max(this.monthlyBill, 0)
+      100,
+      (this.solarUnitsUsed / this.monthlyUnits) * 100
     );
   }
 
+  // -----------------------------
+  // DYNAMIC REMAINING BILL
+  // -----------------------------
+
+  get remainingEnergyCharges(): number {
+    return this.remainingGridUnits * this.electricityRate;
+  }
+
+  get estimatedRemainingBill(): number {
+    return this.effectiveFixedCharges + this.remainingEnergyCharges;
+  }
+
+  // -----------------------------
+  // DYNAMIC SAVINGS
+  // -----------------------------
+
   get monthlySavings(): number {
-    return Math.max(0, this.monthlyBill - this.effectiveRemainingBill);
+    return Math.max(0, this.monthlyBill - this.estimatedRemainingBill);
   }
 
   get yearlySavings(): number {
@@ -152,17 +186,23 @@ export class SolarCalculationComponent {
   get savingsPercentage(): number {
     if (this.monthlyBill <= 0) return 0;
 
-    return (this.monthlySavings / this.monthlyBill) * 100;
+    return Math.min(
+      100,
+      (this.monthlySavings / this.monthlyBill) * 100
+    );
   }
 
   get remainingBillPercentage(): number {
     if (this.monthlyBill <= 0) return 0;
 
-    return (this.effectiveRemainingBill / this.monthlyBill) * 100;
+    return Math.min(
+      100,
+      (this.estimatedRemainingBill / this.monthlyBill) * 100
+    );
   }
 
   // -----------------------------
-  // LONG-TERM SAVINGS
+  // LIFETIME SAVINGS
   // -----------------------------
 
   get escalationRate(): number {
@@ -190,8 +230,7 @@ export class SolarCalculationComponent {
     let cumulative = 0;
 
     for (let year = 1; year <= this.projectionYears; year++) {
-      const annual =
-        this.yearlySavings *
+      const annual = this.yearlySavings *
         Math.pow(1 + this.escalationRate, year - 1);
 
       cumulative += annual;
@@ -215,61 +254,65 @@ export class SolarCalculationComponent {
   }
 
   // -----------------------------
-  // INPUT CHANGE HANDLERS
+  // SOLAR SIZE MODE
   // -----------------------------
 
-  onMonthlyBillChange(value: number | null): void {
-    this.monthlyBill = Math.max(0, this.safeNumber(value));
-    this.remainingBill = Math.min(
-      this.remainingBill,
-      this.monthlyBill
-    );
+  setSolarSizeMode(mode: SolarSizeMode): void {
+    this.solarSizeMode = mode;
   }
 
-  onElectricityRateChange(value: number | null): void {
+  // -----------------------------
+  // INPUT HANDLERS
+  // -----------------------------
+
+  onMonthlyBillChange(value: number | string | null): void {
+    this.monthlyBill = Math.max(0, this.numberValue(value));
+  }
+
+  onElectricityRateChange(value: number | string | null): void {
     this.electricityRate = Math.max(
       0.01,
-      this.safeNumber(value, 8.5)
+      this.numberValue(value, 8.5)
     );
   }
 
-  onDailyYieldChange(value: number | null): void {
+  onFixedChargesChange(value: number | string | null): void {
+    this.fixedMonthlyCharges = Math.max(
+      0,
+      this.numberValue(value, 770)
+    );
+  }
+
+  onDailyYieldChange(value: number | string | null): void {
     this.dailyYield = Math.min(
       10,
-      Math.max(0.1, this.safeNumber(value, 5))
+      Math.max(0.1, this.numberValue(value, 5))
     );
   }
 
-  onRemainingBillChange(value: number | null): void {
-    this.remainingBill = Math.min(
-      this.monthlyBill,
-      Math.max(0, this.safeNumber(value))
-    );
-  }
-
-  onCustomSolarCapacityChange(value: number | null): void {
+  onCustomSolarCapacityChange(value: number | string | null): void {
     this.customSolarCapacity = Math.min(
       500,
-      Math.max(0, this.safeNumber(value))
+      Math.max(0, this.numberValue(value))
     );
   }
 
-  onEscalationChange(value: number | null): void {
+  onEscalationChange(value: number | string | null): void {
     this.annualEscalation = Math.min(
       20,
-      Math.max(0, this.safeNumber(value, 2.77))
+      Math.max(0, this.numberValue(value, 2.77))
     );
   }
 
-  onProjectionYearsChange(value: number | null): void {
+  onProjectionYearsChange(value: number | string | null): void {
     this.projectionYears = Math.min(
       40,
-      Math.max(1, Math.round(this.safeNumber(value, 25)))
+      Math.max(1, Math.round(this.numberValue(value, 25)))
     );
   }
 
   // -----------------------------
-  // FORMAT CURRENCY
+  // CURRENCY FORMAT
   // -----------------------------
 
   formatCurrency(value: number): string {
@@ -286,14 +329,15 @@ export class SolarCalculationComponent {
 
   resetCalculator(): void {
     this.customerType = 'home';
+
     this.monthlyBill = 10000;
     this.electricityRate = 8.5;
+    this.fixedMonthlyCharges = 770;
     this.dailyYield = 5;
 
-    this.useCustomSolarSize = false;
+    this.solarSizeMode = 'auto';
     this.customSolarCapacity = 5;
 
-    this.remainingBill = 770;
     this.annualEscalation = 2.77;
     this.projectionYears = 25;
   }
@@ -304,23 +348,37 @@ export class SolarCalculationComponent {
 
   get whatsappUrl(): string {
     const message = `
-Hello A-NIK & CO.,
+Hello A-NIK & CO.
 
-I want to enquire about a solar installation.
+SOLAR INSTALLATION ENQUIRY
 
 Customer Type: ${this.customerType}
+
 Monthly Electricity Bill: ${this.formatCurrency(this.monthlyBill)}
+Fixed Monthly Charges: ${this.formatCurrency(this.effectiveFixedCharges)}
 Electricity Rate: ₹${this.electricityRate}/unit
 Monthly Consumption: ${this.monthlyUnits.toFixed(0)} units
-Recommended Solar Capacity: ${this.recommendedCapacity.toFixed(2)} kW
-Selected Solar Capacity: ${this.actualSolarCapacity.toFixed(2)} kW
-Required Roof Area: ${this.actualRoofArea.toFixed(0)} sq ft
-Estimated Monthly Generation: ${this.actualMonthlyGeneration.toFixed(0)} units
+
+Solar Size Mode: ${this.solarSizeMode}
+Recommended Capacity: ${this.recommendedCapacity.toFixed(2)} kW
+Selected Capacity: ${this.selectedSolarCapacity.toFixed(2)} kW
+
+Roof Area: ${this.selectedRoofArea.toFixed(0)} sq ft
+Daily Generation: ${this.dailyGeneration.toFixed(0)} units
+Monthly Generation: ${this.monthlyGeneration.toFixed(0)} units
+Yearly Generation: ${this.yearlyGeneration.toFixed(0)} units
+
+Remaining Grid Units: ${this.remainingGridUnits.toFixed(0)}
+Estimated Remaining Bill: ${this.formatCurrency(this.estimatedRemainingBill)}
 Estimated Monthly Savings: ${this.formatCurrency(this.monthlySavings)}
+Estimated Annual Savings: ${this.formatCurrency(this.yearlySavings)}
+Solar Coverage: ${this.solarCoveragePercentage.toFixed(1)}%
 
-Please contact me with a solar quotation.
+Please provide a solar quotation.
 
-Website: www.anikandco.com
+A-NIK & CO.
+9830316065
+www.anikandco.com
     `.trim();
 
     return `https://wa.me/919830316065?text=${encodeURIComponent(message)}`;
