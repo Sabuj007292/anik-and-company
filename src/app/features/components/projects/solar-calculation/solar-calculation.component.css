@@ -889,3 +889,265 @@
     gap: 7px;
   }
 }
+
+
+/* =========================================
+   A-NIK & CO. SOLAR CALCULATOR ANIMATIONS
+========================================= */
+
+/* Page entrance */
+.solar-page {
+  animation: pageFadeIn 0.7s ease both;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header animation */
+.page-header {
+  animation: slideDown 0.65s ease both;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Input panel */
+.input-panel {
+  animation: slideLeft 0.75s ease both;
+}
+
+@keyframes slideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Results panels */
+.results-column > .panel:nth-child(1) {
+  animation: slideRight 0.65s ease 0.12s both;
+}
+
+.results-column > .panel:nth-child(2) {
+  animation: slideRight 0.65s ease 0.24s both;
+}
+
+.results-column > .panel:nth-child(3) {
+  animation: slideRight 0.65s ease 0.36s both;
+}
+
+@keyframes slideRight {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Metric cards */
+.metric-card {
+  animation: cardAppear 0.55s ease both;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.metric-card:nth-child(1) {
+  animation-delay: 0.15s;
+}
+
+.metric-card:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.metric-card:nth-child(3) {
+  animation-delay: 0.35s;
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.metric-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(244, 123, 32, 0.12);
+}
+
+/* Savings cards */
+.saving-card {
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.saving-card:hover {
+  background: #fff8f1;
+  transform: translateY(-3px);
+}
+
+/* Orange metric card */
+.metric-primary {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.metric-primary:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(244, 123, 32, 0.25);
+}
+
+/* Section headings */
+.section-title {
+  animation: headingFade 0.7s ease both;
+}
+
+@keyframes headingFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Buttons */
+.segmented button,
+.reset-button,
+.cta-actions a {
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.segmented button:hover,
+.reset-button:hover,
+.cta-actions a:hover {
+  transform: translateY(-2px);
+}
+
+/* Range slider */
+.range {
+  transition: filter 0.2s ease;
+}
+
+.range:hover {
+  filter: brightness(1.08);
+}
+
+/* Bill comparison bars */
+.bar-fill {
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Savings notification */
+.savings-note {
+  animation: noteAppear 0.6s ease both;
+}
+
+@keyframes noteAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CTA animation */
+.cta-panel {
+  animation: ctaAppear 0.7s ease 0.3s both;
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.cta-panel:hover {
+  box-shadow: 0 12px 30px rgba(244, 123, 32, 0.18);
+}
+
+/* Footer */
+.page-footer {
+  animation: footerAppear 0.8s ease 0.4s both;
+}
+
+@keyframes footerAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Live status indicator */
+.live-dot {
+  animation: livePulse 1.8s infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(24, 166, 106, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(24, 166, 106, 0);
+  }
+}
+
+/* Keyboard accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid #f47b20;
+  outline-offset: 3px;
+}
+
+/* Respect reduced-motion accessibility setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
