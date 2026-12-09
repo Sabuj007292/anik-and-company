@@ -411,6 +411,9 @@ export class SolarSolutionsComponent {
     });
   }
 
+  solarcalculation(): void {
+    window.location.href = '/projects/solar-calculation';
+  }
   /* ============================================================
      WHATSAPP
   ============================================================ */

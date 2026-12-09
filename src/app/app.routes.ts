@@ -80,6 +80,13 @@ export const routes: Routes = [
           import('./features/components/projects/solar-solutions/solar-solutions.component').then(
             (m) => m.SolarSolutionsComponent,
           ),
+      },
+      {
+        path:'projects/solar-calculation',
+        loadComponent: () =>
+          import('./features/components/projects/solar-calculation/solar-calculation.component').then(
+            (m) => m.SolarCalculationComponent,
+          ),
       }
     ],
   },

@@ -1,0 +1,516 @@
+
+<main class="solar-page">
+
+ 
+  <!-- MAIN LAYOUT -->
+  <section class="calculator-layout">
+
+    <!-- LEFT INPUT PANEL -->
+    <aside class="panel input-panel">
+
+      <div class="section-title">
+        <span class="step">1</span>
+        <div>
+          <h2>Your Electricity Bill</h2>
+          <p>Your results update as you type.</p>
+        </div>
+      </div>
+
+      <!-- CUSTOMER TYPE -->
+      <div class="field">
+        <label>Solar for</label>
+
+        <div class="segmented">
+          <button
+            type="button"
+            [class.selected]="customerType === 'home'"
+            (click)="setCustomerType('home')">
+            My home
+          </button>
+
+          <button
+            type="button"
+            [class.selected]="customerType === 'business'"
+            (click)="setCustomerType('business')">
+            My business
+          </button>
+        </div>
+      </div>
+
+      <!-- MONTHLY BILL -->
+      <div class="field">
+        <label for="monthlyBill">
+          Average monthly electricity bill
+        </label>
+
+        <div class="money-input">
+          <span>₹</span>
+
+          <input
+            id="monthlyBill"
+            type="number"
+            min="1"
+            step="100"
+            [ngModel]="monthlyBill"
+            (ngModelChange)="onMonthlyBillChange($event)">
+
+          <small>/ month</small>
+        </div>
+
+        <input
+          class="range"
+          type="range"
+          min="500"
+          max="20000"
+          step="100"
+          [ngModel]="monthlyBill"
+          (ngModelChange)="onMonthlyBillChange($event)"
+          aria-label="Monthly electricity bill">
+
+        <div class="range-labels">
+          <span>Min ₹500</span>
+          <span>Max ₹20,000</span>
+        </div>
+      </div>
+
+      <!-- ELECTRICITY TARIFF -->
+      <div class="field">
+        <div class="field-heading">
+          <label for="electricityRate">
+            Electricity tariff per unit
+          </label>
+
+          <strong>
+            ₹{{ electricityRate | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <input
+          id="electricityRate"
+          class="number-input"
+          type="number"
+          min="0.01"
+          step="0.05"
+          [ngModel]="electricityRate"
+          (ngModelChange)="onElectricityRateChange($event)">
+
+        <input
+          class="range"
+          type="range"
+          min="3"
+          max="15"
+          step="0.05"
+          [ngModel]="electricityRate"
+          (ngModelChange)="onElectricityRateChange($event)"
+          aria-label="Electricity tariff">
+      </div>
+
+      <!-- DAILY GENERATION -->
+      <div class="field">
+        <div class="field-heading">
+          <label for="dailyYield">
+            Average generation per kW / day
+          </label>
+
+          <strong>
+            {{ dailyYield | number:'1.1-1' }} units
+          </strong>
+        </div>
+
+        <input
+          id="dailyYield"
+          class="number-input"
+          type="number"
+          min="0.1"
+          max="10"
+          step="0.1"
+          [ngModel]="dailyYield"
+          (ngModelChange)="onDailyYieldChange($event)">
+
+        <input
+          class="range"
+          type="range"
+          min="3"
+          max="6"
+          step="0.1"
+          [ngModel]="dailyYield"
+          (ngModelChange)="onDailyYieldChange($event)">
+
+        <div class="range-labels">
+          <span>3 units</span>
+          <span>6 units</span>
+        </div>
+
+        <small class="help-text">
+          Estimated average generation per kW per day.
+          Actual generation depends on site conditions.
+        </small>
+      </div>
+
+      <!-- REMAINING BILL -->
+      <div class="field">
+        <label for="remainingBill">
+          Estimated bill after solar
+        </label>
+
+        <div class="money-input">
+          <span>₹</span>
+
+          <input
+            id="remainingBill"
+            type="number"
+            min="0"
+            step="50"
+            [ngModel]="remainingBill"
+            (ngModelChange)="onRemainingBillChange($event)">
+
+          <small>/ month</small>
+        </div>
+
+        <small class="help-text">
+          Estimated monthly amount still payable to the electricity
+          provider after solar installation, including fixed charges
+          and electricity imported from the grid.
+        </small>
+      </div>
+
+      <!-- TARIFF ESCALATION -->
+      <div class="field">
+        <div class="field-heading">
+          <label for="annualEscalation">
+            Annual tariff escalation
+          </label>
+
+          <strong>
+            {{ annualEscalation | number:'1.1-1' }}%
+          </strong>
+        </div>
+
+        <input
+          id="annualEscalation"
+          class="number-input"
+          type="number"
+          min="0"
+          max="20"
+          step="0.1"
+          [ngModel]="annualEscalation"
+          (ngModelChange)="onEscalationChange($event)">
+
+        <input
+          class="range"
+          type="range"
+          min="0"
+          max="20"
+          step="0.1"
+          [ngModel]="annualEscalation"
+          (ngModelChange)="onEscalationChange($event)">
+      </div>
+
+      <!-- PROJECTION PERIOD -->
+      <div class="field">
+        <div class="field-heading">
+          <label for="projectionYears">
+            Projection period
+          </label>
+
+          <strong>{{ projectionYears }} years</strong>
+        </div>
+
+        <input
+          id="projectionYears"
+          class="number-input"
+          type="number"
+          min="1"
+          max="40"
+          step="1"
+          [ngModel]="projectionYears"
+          (ngModelChange)="onProjectionYearsChange($event)">
+      </div>
+
+      <button
+        type="button"
+        class="reset-button"
+        (click)="resetCalculator()">
+        ↻ Reset calculator
+      </button>
+
+    </aside>
+
+    <!-- RIGHT RESULTS -->
+    <div class="results-column">
+
+      <div class="validation-message" *ngIf="!validInputs">
+        Please enter valid electricity bill and solar calculation values.
+      </div>
+
+      <ng-container *ngIf="validInputs">
+
+        <!-- SYSTEM DETAILS -->
+        <section class="panel">
+
+          <div class="section-title">
+            <span class="step">2</span>
+            <div>
+              <h2>Your Suggested System</h2>
+              <p>Based on your monthly electricity consumption.</p>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+
+            <article class="metric-card metric-primary">
+              <span>System size</span>
+              <strong>
+                {{ recommendedCapacity | number:'1.2-2' }} kW
+              </strong>
+              <small>Estimated solar capacity</small>
+            </article>
+
+            <article class="metric-card">
+              <span>Roof area needed</span>
+              <strong>
+                {{ roofArea | number:'1.0-0' }} sq ft
+              </strong>
+              <small>60 sq ft per kW</small>
+            </article>
+
+            <article class="metric-card">
+              <span>Monthly generation</span>
+              <strong>
+                {{ monthlyGeneration | number:'1.0-0' }} units
+              </strong>
+              <small>Estimated monthly output</small>
+            </article>
+
+          </div>
+
+          <div class="detail-strip">
+
+            <div>
+              <span>Monthly consumption</span>
+              <strong>{{ monthlyUnits | number:'1.0-0' }} units</strong>
+            </div>
+
+            <div>
+              <span>Daily consumption</span>
+              <strong>{{ dailyConsumption | number:'1.1-1' }} units</strong>
+            </div>
+
+            <div>
+              <span>Annual consumption</span>
+              <strong>{{ yearlyUnits | number:'1.0-0' }} units</strong>
+            </div>
+
+            <div>
+              <span>Daily generation</span>
+              <strong>{{ dailyGeneration | number:'1.1-1' }} units</strong>
+            </div>
+
+            <div>
+              <span>Annual generation</span>
+              <strong>{{ yearlyGeneration | number:'1.0-0' }} units</strong>
+            </div>
+
+            <div>
+              <span>Electricity tariff</span>
+              <strong>₹{{ electricityRate | number:'1.2-2' }}</strong>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- SAVINGS -->
+        <section class="panel">
+
+          <div class="section-title">
+            <span class="step">3</span>
+            <div>
+              <h2>Your Solar Savings</h2>
+              <p>Estimated reduction in your electricity bill.</p>
+            </div>
+          </div>
+
+          <div class="savings-grid">
+
+            <article class="saving-card">
+              <span>Monthly</span>
+              <strong>
+                {{ monthlySavings | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </strong>
+            </article>
+
+            <article class="saving-card">
+              <span>Yearly</span>
+              <strong>
+                {{ yearlySavings | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </strong>
+            </article>
+
+            <article class="saving-card saving-highlight">
+              <span>Over {{ projectionYears }} years</span>
+              <strong>
+                {{ totalLifetimeSavings | currency:'INR':'symbol':'1.2-2':'en-IN' }}
+              </strong>
+            </article>
+
+          </div>
+
+          <!-- BILL COMPARISON -->
+          <div class="bill-comparison">
+
+            <div class="bill-row">
+              <span>Bill today</span>
+
+              <div class="bar-track">
+                <div
+                  class="bar-fill bar-current"
+                  [style.width.%]="currentBillBar">
+                </div>
+              </div>
+
+              <strong>
+                {{ monthlyBill | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </strong>
+            </div>
+
+            <div class="bill-row">
+              <span>Bill with solar</span>
+
+              <div class="bar-track">
+                <div
+                  class="bar-fill bar-solar"
+                  [style.width.%]="remainingBillBar">
+                </div>
+              </div>
+
+              <strong>
+                {{ effectiveRemainingBill | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="savings-note">
+            <span class="check-icon">✓</span>
+
+            <div>
+              <strong>
+                {{ savingsPercentage | number:'1.1-1' }}%
+                estimated bill reduction
+              </strong>
+
+              <p>
+                Estimated monthly saving:
+                {{ monthlySavings | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </p>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- LONG TERM PROJECTION -->
+        <section class="panel">
+
+          <div class="section-title">
+            <span class="step">4</span>
+            <div>
+              <h2>Long-Term Savings Projection</h2>
+              <p>
+                {{ annualEscalation }}% annual tariff escalation over
+                {{ projectionYears }} years.
+              </p>
+            </div>
+          </div>
+
+          <div class="projection-highlights">
+
+            <div>
+              <span>Year 1 savings</span>
+              <strong>
+                {{ yearlySavings | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Year {{ projectionYears }} savings</span>
+              <strong>
+                {{ lastYearSavings | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="table-scroll">
+            <table class="projection-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Annual savings</th>
+                  <th>Cumulative savings</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let row of yearlyProjection">
+                  <td>{{ row.year }}</td>
+
+                  <td>
+                    {{ row.annual | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+                  </td>
+
+                  <td>
+                    {{ row.cumulative | currency:'INR':'symbol':'1.0-0':'en-IN' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="projection-total">
+            <span>Total projected savings</span>
+            <strong>
+              {{ totalLifetimeSavings | currency:'INR':'symbol':'1.2-2':'en-IN' }}
+            </strong>
+          </div>
+
+          <p class="disclaimer">
+            Indicative estimate only, not guaranteed savings. Actual output
+            depends on location, roof orientation, shading, weather, system
+            losses, self-consumption, export settlement, fixed charges,
+            tariff changes, maintenance and module degradation. This
+            projection does not deduct system cost or maintenance expenses.
+          </p>
+
+        </section>
+
+      </ng-container>
+
+      <!-- CALL TO ACTION -->
+      <section class="cta-panel">
+        <div>
+          <h3>Want an exact figure?</h3>
+          <p>Book a free roof visit and get a written quotation.</p>
+        </div>
+
+        <div class="cta-actions">
+          <a
+            class="cta-primary"
+            href="tel:+919830316065">
+            Book a free roof visit
+            <span>→</span>
+          </a>
+
+          <a
+            class="cta-secondary"
+            [href]="whatsappUrl"
+            target="_blank"
+            rel="noopener noreferrer">
+            Share on WhatsApp
+          </a>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+</main>
