@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 type CalculationMode = 'bill' | 'units' | 'roof';
@@ -72,6 +72,7 @@ export class SolarCalculationComponent implements OnDestroy {
   ngOnDestroy(): void {
     this.stopAnimation();
   }
+  constructor(private cdr: ChangeDetectorRef) {}
 
   private toNumber(value: number | string | null, fallback = 0): number {
     const parsed = Number(value);
@@ -371,43 +372,52 @@ export class SolarCalculationComponent implements OnDestroy {
     this.isCalculating = false;
   }
 
-  private animateReport(): void {
-    this.stopAnimation();
+ private animateReport(): void {
+  this.stopAnimation();
 
-    const token = this.animationToken;
-    const targets = this.reportTargets;
-    const startTime = performance.now();
-    const duration = 1300;
+  const token = this.animationToken;
+  const targets = this.reportTargets;
 
-    this.animatedValues = {};
+  const startTime = performance.now();
+  const duration = 1500;
+
+  this.animatedValues = {};
+
+  Object.keys(targets).forEach(key => {
+    this.animatedValues[key] = 0;
+  });
+
+  // Immediately refresh the report
+  this.cdr.detectChanges();
+
+  const tick = (now: number) => {
+    if (token !== this.animationToken) return;
+
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+
     Object.keys(targets).forEach(key => {
-      this.animatedValues[key] = 0;
+      this.animatedValues[key] = targets[key] * eased;
     });
 
-    const tick = (now: number) => {
-      if (token !== this.animationToken) {
-        return;
-      }
+    // IMPORTANT: Refresh Angular view on every animation frame
+    this.cdr.detectChanges();
 
-      const progress = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
+    if (progress < 1) {
+      this.animationFrame = requestAnimationFrame(tick);
+    } else {
+      this.animatedValues = { ...targets };
+      this.animationFrame = 0;
+      this.isCalculating = false;
 
-      Object.keys(targets).forEach(key => {
-        this.animatedValues[key] = targets[key] * eased;
-      });
+      // Final accurate values
+      this.cdr.detectChanges();
+    }
+  };
 
-      if (progress < 1) {
-        this.animationFrame = requestAnimationFrame(tick);
-      } else {
-        this.animatedValues = { ...targets };
-        this.animationFrame = 0;
-        this.isCalculating = false;
-      }
-    };
-
-    this.isCalculating = true;
-    this.animationFrame = requestAnimationFrame(tick);
-  }
+  this.isCalculating = true;
+  this.animationFrame = requestAnimationFrame(tick);
+}
 
   setMode(mode: CalculationMode): void {
     this.calculationMode = mode;
