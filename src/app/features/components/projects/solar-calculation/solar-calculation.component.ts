@@ -464,23 +464,26 @@ export class SolarCalculationComponent implements OnDestroy {
     this.showReport = false;
   }
 
-  calculate(): void {
-    if (!this.validInput || this.isCalculating) {
-      return;
-    }
-
-    this.stopAnimation();
-    this.showReport = true;
-    this.animatedValues = {};
-
-    setTimeout(() => {
-      document.getElementById('solar-report')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-      this.animateReport();
-    }, 80);
+ calculate(): void {
+  if (!this.validInput || this.isCalculating) {
+    return;
   }
+
+  this.stopAnimation();
+  this.showReport = true;
+  this.animatedValues = {};
+
+  this.cdr.detectChanges();
+
+  requestAnimationFrame(() => {
+    document.getElementById('solar-report')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+
+    this.animateReport();
+  });
+}
 
   resetCalculator(): void {
     this.stopAnimation();
